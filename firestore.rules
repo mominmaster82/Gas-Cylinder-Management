@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function shopDoc() {
+      return get(/databases/$(database)/documents/artifacts/gas-cylinder-pos/public/data/shops/$(request.auth.uid));
+    }
+
+    function approvedShop() {
+      let shop = shopDoc();
+      return signedIn()
+        && shop.data.role == 'shop_owner'
+        && shop.data.emailVerified == true
+        && shop.data.status == 'approved'
+        && (
+          !shop.data.keys().hasAny(['approvalExpiresAt'])
+          || request.time < shop.data.approvalExpiresAt
+        );
+    }
+
+    function isSuperAdmin() {
+      return signedIn() && shopDoc().data.role == 'super_admin';
+    }
+
+    match /artifacts/{appId}/public/data/shops/{uid} {
+      allow read: if appId == "gas-cylinder-pos"
+        && signedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow create: if appId == "gas-cylinder-pos"
+        && signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'shop_owner';
+      allow create: if appId == "gas-cylinder-pos"
+        && signedIn() && request.auth.uid == uid
+        && request.auth.token.email == "mominmaster82@gmail.com"
+        && request.resource.data.uid == uid
+        && request.resource.data.email == "mominmaster82@gmail.com"
+        && request.resource.data.role == 'super_admin'
+        && request.resource.data.status == 'approved';
+      allow create: if appId == "gas-cylinder-pos" && isSuperAdmin();
+      allow update: if appId == "gas-cylinder-pos"
+        && signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'tenantId', 'status', 'emailVerified', 'approvalExpiresAt', 'approvedAt'
+        ]);
+      allow update: if appId == "gas-cylinder-pos"
+        && signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.tenantId == resource.data.tenantId
+        && request.resource.data.emailVerified == true
+        && request.resource.data.status == 'pending'
+        && resource.data.status == 'unverified';
+      allow update: if appId == "gas-cylinder-pos" && isSuperAdmin();
+    }
+
+    match /artifacts/{appId}/public/data/{tenantCollection}/{docId} {
+      allow read, write: if appId == "gas-cylinder-pos"
+        && approvedShop()
+        && (
+          tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_customers'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_transactions'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_brands'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_inventory'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_suppliers'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_purchases'
+          || tenantCollection == 'tenants_' + shopDoc().data.tenantId + '_supplierPayments'
+        );
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

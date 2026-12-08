@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "গ্যাস সিলিন্ডার ম্যানেজার",
+  "short_name": "গ্যাস ম্যানেজার",
+  "description": "গ্যাস সিলিন্ডার বিক্রি, ক্রয়, স্টক ও কাস্টমার হিসাব",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": ["business", "productivity"],
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "নতুন বিক্রি",
+      "short_name": "বিক্রি",
+      "url": "/",
+      "description": "সিলিন্ডার বিক্রি এন্ট্রি খুলুন",
+      "icons": [{ "src": "/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
