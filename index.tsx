@@ -2424,7 +2424,7 @@ function SalesPOSView({ tenantId, customers, inventory, brands, onOpenAddCustome
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1.5">প্রতি সিলিন্ডারের দাম / গ্যাসের দাম (৳) *</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">গ্যাস রিফিল (৳) *</label>
               <input
                 type="number"
                 min="1"
